@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Золотой Кубок — Футбольный турнир</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-start: #4a0e17;
+      --bg-mid: #8e1b17;
+      --bg-end: #c8620c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      color: #ffffff;
+      background: linear-gradient(150deg, var(--bg-start) 0%, var(--bg-mid) 52%, var(--bg-end) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      transition: background 0.35s ease;
+    }
+
+    .glass-panel {
+      background: rgba(28, 7, 10, 0.46);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 224, 178, 0.22);
+      border-radius: 22px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    .glass-box {
+      background: rgba(15, 4, 6, 0.45);
+      border: 1px solid rgba(255, 224, 178, 0.16);
+      border-radius: 16px;
+    }
+
+    .pill-input {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1.5px solid rgba(255, 224, 178, 0.25);
+      border-radius: 9999px;
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .pill-input:focus {
+      border-color: #fbbf24;
+      background: rgba(255, 255, 255, 0.19);
+    }
+
+    .pill-input::placeholder {
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    select.pill-input option {
+      background: #220b0e;
+      color: #ffffff;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      color: #1c1000;
+      font-weight: 800;
+      border-radius: 9999px;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.04);
+    }
+
+    .btn-gold:active {
+      transform: scale(0.97);
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 224, 178, 0.2);
+      color: #ffffff;
+      border-radius: 9999px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      color: #1c1000;
+      border-color: #fef08a;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(251, 191, 36, 0.38);
+    }
+
+    .team-emblem-sm {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      min-height: 20px;
+      border-radius: 9999px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .bracket-scroll {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      align-items: stretch;
+    }
+
+    .bracket-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 12px;
+      min-width: 235px;
+      flex: 1 0 235px;
+    }
+
+    .bracket-card {
+      background: rgba(18, 5, 7, 0.56);
+      border: 1px solid rgba(255, 224, 178, 0.22);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+
+    .bracket-score {
+      width: 34px;
+      height: 24px;
+      text-align: center;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .bracket-score:focus {
+      border-color: #fbbf24;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    #toastNotice {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(90px);
+      background: rgba(20, 8, 10, 0.95);
+      color: #fde047;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 9999px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      max-width: 92vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #toastNotice.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="pb-14">
+  <div class="max-w-5xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-7">
+
+    <!-- ШАПКА ТУРНИРА -->
+    <header class="text-center mb-5">
+      <h1 id="siteTitle" class="text-3xl sm:text-5xl font-black tracking-tight text-amber-300 drop-shadow mb-1.5">
+        Золотой Кубок
+      </h1>
+      <p class="text-sm sm:text-base text-white/90 font-medium mb-3">
+        Создатель турнира: <span id="siteCreator" class="font-bold text-white">Абду</span>
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 mb-3.5">
+        <span id="badgeActiveTournament" class="px-3 py-1 rounded-full text-xs font-bold bg-black/35 border border-white/20">
+          🇪🇸 Ла Лига
+        </span>
+        <span id="badgeTeamCount" class="px-3 py-1 rounded-full text-xs font-bold bg-black/35 border border-white/20">
+          Команд: 6
+        </span>
+        <span id="badgeMatchCount" class="px-3 py-1 rounded-full text-xs font-bold bg-black/35 border border-white/20">
+          Матчей: 7
+        </span>
+      </div>
+
+      <div class="glass-panel px-4 py-3 max-w-xl mx-auto">
+        <p id="siteBanner" class="text-xs sm:text-base font-extrabold text-amber-100 leading-snug">
+          Главный турнир сезона • Финал уже в это воскресенье
+        </p>
+      </div>
+    </header>
+
+    <!-- НАВИГАЦИЯ -->
+    <nav aria-label="Разделы турнира" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-2 mb-5 sm:justify-center">
+      <button type="button" id="nav-standings" data-tab="standings" class="nav-btn active px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">
+        Таблица
+      </button>
+      <button type="button" id="nav-matches" data-tab="matches" class="nav-btn px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">
+        Матчи
+      </button>
+      <button type="button" id="nav-scorers" data-tab="scorers" class="nav-btn px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">
+        Бомбардиры
+      </button>
+      <button type="button" id="nav-teams" data-tab="teams" class="nav-btn px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">
+        Команды
+      </button>
+      <button type="button" id="nav-news" data-tab="news" class="nav-btn px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">
+        Новости
+      </button>
+      <button type="button" id="nav-league" data-tab="league" class="nav-btn px-4 py-2 text-xs sm:text-sm font-bold cursor-pointer">
+        Лига
+      </button>
+    </nav>
+
+    <!-- ВКЛАДКА 1: ТАБЛИЦА / ГРУППЫ + СЕТКА ПЛЕЙ-ОФФ -->
+    <section id="view-standings" class="space-y-6">
+      <!-- Режим обычной лиги -->
+      <div id="standardLeagueView">
+        <div class="flex items-center justify-between gap-2 mb-2.5 px-1">
+          <h2 id="standardStandingsTitle" class="text-xl sm:text-2xl font-black text-amber-300">Турнирная таблица</h2>
+          <span class="text-[11px] font-semibold text-white/80 bg-black/30 px-2.5 py-1 rounded-full">В=3 · Н=1 · П=0</span>
+        </div>
+
+        <div class="glass-panel overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/15 text-amber-300 text-[11px] sm:text-xs uppercase tracking-wider bg-black/25">
+                  <th class="py-2.5 pl-3 pr-1.5 w-9 text-center">#</th>
+                  <th class="py-2.5 px-2">Команда</th>
+                  <th class="py-2.5 px-1.5 text-center">И</th>
+                  <th class="py-2.5 px-1.5 text-center">В</th>
+                  <th class="py-2.5 px-1.5 text-center">Н</th>
+                  <th class="py-2.5 px-1.5 text-center">П</th>
+                  <th class="py-2.5 px-1.5 text-center">Мячи</th>
+                  <th class="py-2.5 pl-1.5 pr-3 text-center">О</th>
+                </tr>
+              </thead>
+              <tbody id="standardStandingsBody" class="divide-y divide-white/10 text-xs sm:text-sm font-semibold"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Режим Группы + Сетка плей-офф (Лига чемпионов / Чемпионат мира) -->
+      <div id="knockoutGroupsView" class="hidden space-y-7">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+            <div>
+              <h2 id="groupsStageHeading" class="text-xl sm:text-2xl font-black text-amber-300">Групповой этап</h2>
+              <p class="text-xs text-white/75">Компактные группы без лимита команд — добавляйте сколько угодно</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btnSimulateGroups" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">
+                🎲 Сыграть тур групп
+              </button>
+              <button type="button" id="btnSeedBracket" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">
+                ⚡ В сетку из групп
+              </button>
+            </div>
+          </div>
+
+          <div id="groupsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black text-amber-300">Сетка плей-офф</h2>
+              <p class="text-xs text-white/75">Меняйте счёт — победители автоматически проходят в следующий раунд</p>
+            </div>
+            <button type="button" id="btnOpenRiggedModal" class="btn-gold px-4 py-2 text-xs cursor-pointer">
+              🎰 Подкрутка пар
+            </button>
+          </div>
+
+          <div class="glass-panel p-3 sm:p-4">
+            <div id="bracketContainer" class="bracket-scroll"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: МАТЧИ -->
+    <section id="view-matches" class="hidden space-y-4">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xl sm:text-2xl font-black text-amber-300">Матчи</h2>
+        <button type="button" id="btnToggleMatchForm" class="btn-gold px-4 py-2 text-xs sm:text-sm cursor-pointer">
+          + Добавить матч
+        </button>
+      </div>
+
+      <form id="addMatchForm" class="hidden glass-panel p-4 sm:p-5 space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Этап / Тип</label>
+            <select id="matchStageInput" class="pill-input w-full px-4 py-2.5 text-xs sm:text-sm font-semibold">
+              <option value="Лига">Лига</option>
+              <option value="Группа">Группа</option>
+              <option value="Плей-офф">Плей-офф</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Дата</label>
+            <input type="text" id="matchDateInput" value="Сегодня" class="pill-input w-full px-4 py-2.5 text-xs sm:text-sm font-semibold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-11 gap-2.5 items-end">
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Команда 1</label>
+            <select id="matchTeam1Input" class="pill-input w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold"></select>
+          </div>
+          <div class="sm:col-span-3 flex items-center justify-center gap-2 pb-0.5">
+            <input type="number" id="matchScore1Input" min="0" max="99" value="2" class="pill-input w-14 py-2 text-center text-sm font-black" required />
+            <span class="font-black text-amber-300">:</span>
+            <input type="number" id="matchScore2Input" min="0" max="99" value="1" class="pill-input w-14 py-2 text-center text-sm font-black" required />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Команда 2</label>
+            <select id="matchTeam2Input" class="pill-input w-full px-3.5 py-2.5 text-xs sm:text-sm font-semibold"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Бомбардиры (например: Карим x2, Али)</label>
+          <input type="text" id="matchScorersInput" placeholder="Необязательно" class="pill-input w-full px-4 py-2.5 text-xs sm:text-sm" />
+        </div>
+
+        <button type="submit" class="btn-gold w-full py-2.5 text-sm cursor-pointer">
+          Сохранить матч
+        </button>
+      </form>
+
+      <div id="matchesContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ВКЛАДКА 3: БОМБАРДИРЫ -->
+    <section id="view-scorers" class="hidden space-y-4">
+      <h2 class="text-xl sm:text-2xl font-black text-amber-300 px-1">Топ-10 бомбардиров</h2>
+      <div class="glass-panel overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-white/15 text-amber-300 text-[11px] sm:text-xs uppercase tracking-wider bg-black/25">
+                <th class="py-2.5 pl-3 pr-1.5 w-9 text-center">#</th>
+                <th class="py-2.5 px-2">Игрок</th>
+                <th class="py-2.5 px-2">Команда</th>
+                <th class="py-2.5 px-2 text-center">Голы</th>
+                <th class="py-2.5 pl-2 pr-3 text-right">Матчи</th>
+              </tr>
+            </thead>
+            <tbody id="scorersTableBody" class="divide-y divide-white/10 text-xs sm:text-sm font-semibold"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 4: КОМАНДЫ -->
+    <section id="view-teams" class="hidden space-y-4">
+      <h2 id="teamsTitle" class="text-xl sm:text-2xl font-black text-amber-300 px-1">Команды (6)</h2>
+
+      <div class="glass-panel p-4">
+        <div class="flex gap-2">
+          <input type="text" id="newTeamInput" placeholder="Название новой команды..." class="pill-input flex-1 px-4 py-2.5 text-xs sm:text-sm font-semibold" />
+          <button type="button" id="btnAddTeam" class="btn-gold px-5 py-2.5 text-xs sm:text-sm cursor-pointer shrink-0">
+            Добавить
+          </button>
+        </div>
+        <p class="text-[11px] text-white/75 mt-2 ml-2">
+          Нажмите на эмблему команды, чтобы загрузить своё фото логотипа с устройства. Количество команд не ограничено.
+        </p>
+      </div>
+
+      <input type="file" id="teamLogoInput" accept="image/*" class="hidden" />
+      <div id="teamsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- ВКЛАДКА 5: НОВОСТИ -->
+    <section id="view-news" class="hidden space-y-4">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xl sm:text-2xl font-black text-amber-300">Новости турнира</h2>
+        <button type="button" id="btnToggleNewsForm" class="btn-gold px-4 py-2 text-xs sm:text-sm cursor-pointer">
+          + Опубликовать
+        </button>
+      </div>
+
+      <form id="addNewsForm" class="hidden glass-panel p-4 space-y-3">
+        <textarea id="newsTextInput" rows="3" placeholder="Введите текст новости..." class="w-full rounded-2xl bg-white/12 border border-white/25 p-3.5 text-white placeholder-white/60 outline-none focus:border-amber-300 text-xs sm:text-sm" required></textarea>
+        <button type="submit" class="btn-gold w-full py-2.5 text-sm cursor-pointer">
+          Опубликовать новость
+        </button>
+      </form>
+
+      <div id="newsContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ВКЛАДКА 6: ЛИГА -->
+    <section id="view-league" class="hidden space-y-5">
+      <div class="px-1">
+        <h2 class="text-xl sm:text-2xl font-black text-amber-300">Лига и турниры</h2>
+        <p class="text-xs text-white/80 mt-1">
+          Лига чемпионов и Чемпионат мира автоматически открывают группы и сетку плей-офф, остальные лиги — таблицу.
+        </p>
+      </div>
+
+      <!-- Создание новой лиги или турнира -->
+      <div class="glass-panel p-4 space-y-3">
+        <div class="text-xs sm:text-sm font-extrabold text-amber-300">Создать новую лигу или турнир</div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input type="text" id="customLeagueName" placeholder="Название лиги или кубка..." class="pill-input sm:col-span-5 px-4 py-2 text-xs sm:text-sm font-semibold" />
+          <input type="text" id="customLeagueIcon" value="🏆" maxlength="4" class="pill-input sm:col-span-2 px-3 py-2 text-center text-xs sm:text-sm font-bold" />
+          <select id="customLeagueFormat" class="pill-input sm:col-span-3 px-3 py-2 text-xs sm:text-sm font-bold">
+            <option value="league">Формат: Таблица</option>
+            <option value="knockout_groups">Формат: Группы + Сетка</option>
+          </select>
+          <button type="button" id="btnCreateLeague" class="btn-gold sm:col-span-2 py-2 px-3 text-xs sm:text-sm cursor-pointer">
+            Добавить
+          </button>
+        </div>
+      </div>
+
+      <!-- Полный список всех лиг и турниров -->
+      <div class="glass-panel p-4 space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs sm:text-sm font-extrabold text-amber-300">Все лиги и турниры</span>
+          <span id="allLeaguesCounter" class="text-xs font-bold text-white/75">14</span>
+        </div>
+        <div id="leaguesListContainer" class="space-y-2"></div>
+      </div>
+
+      <!-- Настройки турнира -->
+      <div class="glass-panel p-4 sm:p-5 space-y-3.5">
+        <div class="text-sm font-extrabold text-amber-300">Настройки турнира</div>
+        <div>
+          <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Название турнира</label>
+          <input type="text" id="settingTitleInput" class="pill-input w-full px-4 py-2.5 text-xs sm:text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Создатель турнира</label>
+          <input type="text" id="settingCreatorInput" class="pill-input w-full px-4 py-2.5 text-xs sm:text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-200 mb-1 ml-2">Рекламный баннер</label>
+          <input type="text" id="settingBannerInput" class="pill-input w-full px-4 py-2.5 text-xs sm:text-sm font-semibold" />
+        </div>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button type="button" id="btnSaveSettings" class="btn-gold flex-1 py-2.5 px-4 text-xs sm:text-sm cursor-pointer">
+            Сохранить
+          </button>
+          <button type="button" id="btnResetDemo" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">
+            Сбросить демо-данные
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ПОДРУТКА ПАР ПЛЕЙ-ОФФ -->
+  <div id="riggedModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3.5">
+    <div class="glass-panel w-full max-w-xl p-4 sm:p-6 max-h-[90vh] overflow-y-auto space-y-4 border border-amber-300/45">
+      <div class="flex items-center justify-between border-b border-white/15 pb-3">
+        <div>
+          <h3 class="text-lg sm:text-xl font-black text-amber-300">🎰 Подкрутка пар плей-офф</h3>
+          <p class="text-xs text-white/75">Задайте нужные пары вручную или крутаните барабан — без лимита команд</p>
+        </div>
+        <button type="button" id="btnCloseRiggedModal" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div class="glass-box p-3 text-center border border-amber-400/35">
+        <div class="text-[11px] uppercase tracking-wider text-amber-300 font-extrabold mb-1">Барабан подкрутки</div>
+        <div id="riggedSpinnerStatus" class="text-xs sm:text-sm font-black text-white min-h-[24px] flex items-center justify-center">
+          Выберите команды для пар и нажмите «Крутить и применить»
+        </div>
+      </div>
+
+      <div id="riggedPairsContainer" class="space-y-2"></div>
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="button" id="btnAddRiggedPair" class="px-4 py-2 rounded-full text-xs font-extrabold bg-white/15 hover:bg-white/25 border border-white/25 cursor-pointer">
+          + Добавить пару
+        </button>
+        <button type="button" id="btnSpinRiggedPairs" class="btn-gold flex-1 py-2.5 px-4 text-xs sm:text-sm cursor-pointer">
+          🎰 Крутить и применить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastNotice">Уведомление</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'zolotoy_kubok_abdu_state_v1';
+
+      const BASE_TOURNAMENTS = [
+        { id: 'laliga', name: 'Ла Лига', icon: '🇪🇸', format: 'league', colors: ['#4a0e17', '#8e1b17', '#c8620c'] },
+        { id: 'epl', name: 'Премьер-лига', icon: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', format: 'league', colors: ['#3b0764', '#6b21a8', '#be185d'] },
+        { id: 'seriea', name: 'Серия А', icon: '🇮🇹', format: 'league', colors: ['#064e3b', '#047857', '#0284c7'] },
+        { id: 'bundesliga', name: 'Бундеслига', icon: '🇩🇪', format: 'league', colors: ['#4a0e17', '#7f1d1d', '#1f2937'] },
+        { id: 'ligue1', name: 'Лига 1', icon: '🇫🇷', format: 'league', colors: ['#1e3a8a', '#1d4ed8', '#0284c7'] },
+        { id: 'ucl', name: 'Лига чемпионов', icon: '⭐', format: 'knockout_groups', colors: ['#360b13', '#78171d', '#b8530a'] },
+        { id: 'uel', name: 'Лига Европы', icon: '🟠', format: 'league', colors: ['#4a150b', '#9a3412', '#c2410c'] },
+        { id: 'rpl', name: 'Российская Премьер-лига', icon: '🇷🇺', format: 'league', colors: ['#1e1b4b', '#312e81', '#991b1b'] },
+        { id: 'saudi', name: 'Саудовская лига', icon: '🇸🇦', format: 'league', colors: ['#064e3b', '#15803d', '#b45309'] },
+        { id: 'afc', name: 'Лига чемпионов АФК', icon: '🌏', format: 'league', colors: ['#4c1d95', '#6d28d9', '#be185d'] },
+        { id: 'caf', name: 'Лига чемпионов КАФ', icon: '🌍', format: 'league', colors: ['#14532d', '#15803d', '#b45309'] },
+        { id: 'libertadores', name: 'Кубок Либертадорес', icon: '🏆', format: 'league', colors: ['#451a03', '#78350f', '#b45309'] },
+        { id: 'mls', name: 'MLS', icon: '🇺🇸', format: 'league', colors: ['#1e3a8a', '#9f1239', '#1d4ed8'] },
+        { id: 'worldcup', name: 'Чемпионат мира', icon: '🌍', format: 'knockout_groups', colors: ['#420d16', '#831824', '#c2620a'] }
+      ];
+
+      function createSvgLogo(code, c1, c2) {
+        const safeCode = String(code || 'FC').slice(0, 3).toUpperCase();
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="url(#g)" stroke="#fbbf24" stroke-width="3"/><text x="32" y="38" font-family="Arial,sans-serif" font-weight="900" font-size="16" fill="#ffffff" text-anchor="middle">${safeCode}</text></svg>`;
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+      }
+
+      function getInitialTeams() {
+        return [
+          { id: 't1', name: 'Бавария', group: 'A', logo: createSvgLogo('FCB', '#dc2626', '#1e3a8a') },
+          { id: 't2', name: 'Реал Мадрид', group: 'A', logo: createSvgLogo('RMA', '#1d4ed8', '#1e293b') },
+          { id: 't3', name: 'Атлетико', group: 'B', logo: createSvgLogo('ATM', '#b91c1c', '#1e3a8a') },
+          { id: 't4', name: 'Барселона', group: 'B', logo: createSvgLogo('BAR', '#991b1b', '#1d4ed8') },
+          { id: 't5', name: 'Манчестер Сити', group: 'C', logo: createSvgLogo('MCI', '#0284c7', '#1e3a8a') },
+          { id: 't6', name: 'Аль-Хиляль', group: 'D', logo: createSvgLogo('HIL', '#1d4ed8', '#0f172a') }
+        ];
+      }
+
+      function getCupPresetTeams(kind) {
+        const rows = kind === 'worldcup'
+          ? [
+              ['Аргентина', 'ARG', 'A', '#0284c7', '#1e3a8a'],
+              ['Нидерланды', 'NED', 'A', '#ea580c', '#9a3412'],
+              ['Сенегал', 'SEN', 'A', '#15803d', '#b45309'],
+              ['Эквадор', 'ECU', 'A', '#ca8a04', '#1e3a8a'],
+              ['Франция', 'FRA', 'B', '#1d4ed8', '#1e1b4b'],
+              ['Англия', 'ENG', 'B', '#dc2626', '#1e293b'],
+              ['США', 'USA', 'B', '#1e3a8a', '#be123c'],
+              ['Уэльс', 'WAL', 'B', '#b91c1c', '#14532d'],
+              ['Бразилия', 'BRA', 'C', '#eab308', '#15803d'],
+              ['Португалия', 'POR', 'C', '#b91c1c', '#14532d'],
+              ['Мексика', 'MEX', 'C', '#15803d', '#991b1b'],
+              ['Япония', 'JPN', 'C', '#1d4ed8', '#0f172a'],
+              ['Испания', 'ESP', 'D', '#dc2626', '#b45309'],
+              ['Германия', 'GER', 'D', '#374151', '#111827'],
+              ['Хорватия', 'CRO', 'D', '#b91c1c', '#1e3a8a'],
+              ['Марокко', 'MAR', 'D', '#991b1b', '#14532d']
+            ]
+          : [
+              ['Реал Мадрид', 'RMA', 'A', '#1e3a8a', '#0f172a'],
+              ['Манчестер Сити', 'MCI', 'A', '#0284c7', '#1e3a8a'],
+              ['Наполи', 'NAP', 'A', '#2563eb', '#1d4ed8'],
+              ['Порту', 'FCP', 'A', '#1d4ed8', '#0f172a'],
+              ['Бавария', 'FCB', 'B', '#dc2626', '#7f1d1d'],
+              ['Арсенал', 'ARS', 'B', '#e11d48', '#881337'],
+              ['ПСВ', 'PSV', 'B', '#dc2626', '#111827'],
+              ['Севилья', 'SEV', 'B', '#be123c', '#4c0519'],
+              ['Барселона', 'BAR', 'C', '#991b1b', '#1e3a8a'],
+              ['Интер', 'INT', 'C', '#1d4ed8', '#0f172a'],
+              ['Боруссия Д', 'BVB', 'C', '#ca8a04', '#111827'],
+              ['Бенфика', 'BEN', 'C', '#b91c1c', '#450a0a'],
+              ['ПСЖ', 'PSG', 'D', '#1e3a8a', '#991b1b'],
+              ['Атлетико', 'ATM', 'D', '#b91c1c', '#1e3a8a'],
+              ['Милан', 'MIL', 'D', '#be123c', '#18181b'],
+              ['Лейпциг', 'RBL', 'D', '#c2410c', '#1e293b']
+            ];
+
+        return rows.map(([name, code, group, c1, c2], index) => ({
+          id: `${kind}_t_${index + 1}`,
+          name,
+          group,
+          logo: createSvgLogo(code, c1, c2)
+        }));
+      }
+
+      function createDefaultState() {
+        const teams = getInitialTeams();
+        return {
+          title: 'Золотой Кубок',
+          creator: 'Абду',
+          banner: 'Главный турнир сезона • Финал уже в это воскресенье',
+          activeTournamentId: 'laliga',
+          customTournaments: [],
+          teams,
+          matches: [
+            { id: 'm1', stage: 'Плей-офф', team1: 't2', team2: 't1', score1: 3, score2: 2, scorers: 'Али x2, Саид, Карим x2', date: '18 мая' },
+            { id: 'm2', stage: 'Группа', team1: 't3', team2: 't6', score1: 2, score2: 0, scorers: 'Руслан x2', date: '16 мая' },
+            { id: 'm3', stage: 'Группа', team1: 't5', team2: 't1', score1: 1, score2: 3, scorers: 'Марат, Карим x2, Саид', date: '15 мая' },
+            { id: 'm4', stage: 'Группа', team1: 't2', team2: 't4', score1: 2, score2: 1, scorers: 'Али, Омар, Тимур', date: '14 мая' },
+            { id: 'm5', stage: 'Группа', team1: 't1', team2: 't6', score1: 4, score2: 1, scorers: 'Карим x2, Саид, Ислам, Юсуф', date: '12 мая' },
+            { id: 'm6', stage: 'Группа', team1: 't4', team2: 't5', score1: 2, score2: 2, scorers: 'Тимур x2, Марат, Дамир', date: '11 мая' },
+            { id: 'm7', stage: 'Группа', team1: 't2', team2: 't3', score1: 3, score2: 1, scorers: 'Али x2, Омар, Руслан', date: '10 мая' }
+          ],
+          bracket: {
+            qf: [
+              { id: 'qf1', t1: 't1', t2: 't5', s1: 2, s2: 1 },
+              { id: 'qf2', t1: 't2', t2: 't4', s1: 3, s2: 2 },
+              { id: 'qf3', t1: 't3', t2: 't6', s1: 2, s2: 0 },
+              { id: 'qf4', t1: 't4', t2: 't1', s1: 1, s2: 2 }
+            ],
+            sf: [
+              { id: 'sf1', t1: 't1', t2: 't2', s1: 2, s2: 3 },
+              { id: 'sf2', t1: 't3', t2: 't1', s1: 1, s2: 2 }
+            ],
+            final: { id: 'f1', t1: 't2', t2: 't1', s1: 3, s2: 2 }
+          },
+          news: [
+            { id: 'n1', date: '18 мая', text: 'Полуфинал плей-офф! «Реал Мадрид» в драматичном матче обыграл «Баварию» со счётом 3:2 и вышел в финал Золотого Кубка.' },
+            { id: 'n2', date: '16 мая', text: 'Завершился групповой этап! В гонке бомбардиров лидируют Али и Карим — у обоих по 5 забитых мячей.' },
+            { id: 'n3', date: '10 мая', text: 'Турнир «Золотой Кубок» официально стартовал! Следите за расписанием, таблицей и результатами онлайн.' }
+          ]
+        };
+      }
+
+      let state = loadState();
+      let activeTab = 'standings';
+      let logoTargetTeamId = null;
+      let riggedPairsDraft = [];
+      let toastTimer = null;
+
+      function loadState() {
+        const fallback = createDefaultState();
+        try {
+          if (typeof window.localStorage !== 'undefined') {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && typeof parsed === 'object') {
+                return {
+                  title: typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title : fallback.title,
+                  creator: typeof parsed.creator === 'string' && parsed.creator.trim() ? parsed.creator : fallback.creator,
+                  banner: typeof parsed.banner === 'string' && parsed.banner.trim() ? parsed.banner : fallback.banner,
+                  activeTournamentId: typeof parsed.activeTournamentId === 'string' ? parsed.activeTournamentId : fallback.activeTournamentId,
+                  customTournaments: Array.isArray(parsed.customTournaments) ? parsed.customTournaments : [],
+                  teams: Array.isArray(parsed.teams) ? parsed.teams : fallback.teams,
+                  matches: Array.isArray(parsed.matches) ? parsed.matches : fallback.matches,
+                  bracket: parsed.bracket && typeof parsed.bracket === 'object' ? {
+                    qf: Array.isArray(parsed.bracket.qf) ? parsed.bracket.qf : fallback.bracket.qf,
+                    sf: Array.isArray(parsed.bracket.sf) ? parsed.bracket.sf : fallback.bracket.sf,
+                    final: parsed.bracket.final && typeof parsed.bracket.final === 'object' ? parsed.bracket.final : fallback.bracket.final
+                  } : fallback.bracket,
+                  news: Array.isArray(parsed.news) ? parsed.news : fallback.news
+                };
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('Не удалось загрузить состояние:', err);
+        }
+        return fallback;
+      }
+
+      function saveState() {
+        try {
+          if (typeof window.localStorage !== 'undefined') {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          }
+        } catch (err) {
+          notify('Память заполнена, изменения сохранены в сессии');
+        }
+      }
+
+      function notify(message) {
+        const el = document.getElementById('toastNotice');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('visible');
+        }, 2500);
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getAllTournaments() {
+        return [...BASE_TOURNAMENTS, ...state.customTournaments];
+      }
+
+      function getActiveTournament() {
+        const all = getAllTournaments();
+        return all.find(t => t.id === state.activeTournamentId) || BASE_TOURNAMENTS[0];
+      }
+
+      function getTeamById(id) {
+        return state.teams.find(t => t.id === id) || null;
+      }
+
+      function setActiveTab(tabName) {
+        const validTabs = ['standings', 'matches', 'scorers', 'teams', 'news', 'league'];
+        activeTab = validTabs.includes(tabName) ? tabName : 'standings';
+
+        validTabs.forEach(name => {
+          const btn = document.getElementById(`nav-${name}`);
+          const view = document.getElementById(`view-${name}`);
+          if (btn) btn.classList.toggle('active', name === activeTab);
+          if (view) view.classList.toggle('hidden', name !== activeTab);
+        });
+
+        renderAll();
+      }
+
+      function renderHeaderAndTheme() {
+        const tour = getActiveTournament();
+        const colors = Array.isArray(tour.colors) && tour.colors.length >= 3
+          ? tour.colors
+          : ['#4a0e17', '#8e1b17', '#c8620c'];
+
+        document.documentElement.style.setProperty('--bg-start', colors[0]);
+        document.documentElement.style.setProperty('--bg-mid', colors[1]);
+        document.documentElement.style.setProperty('--bg-end', colors[2]);
+
+        const titleEl = document.getElementById('siteTitle');
+        const creatorEl = document.getElementById('siteCreator');
+        const bannerEl = document.getElementById('siteBanner');
+        const badgeTour = document.getElementById('badgeActiveTournament');
+        const badgeTeams = document.getElementById('badgeTeamCount');
+        const badgeMatches = document.getElementById('badgeMatchCount');
+
+        if (titleEl) titleEl.textContent = state.title;
+        if (creatorEl) creatorEl.textContent = state.creator;
+        if (bannerEl) bannerEl.textContent = state.banner;
+        if (badgeTour) badgeTour.textContent = `${tour.icon} ${tour.name}`;
+        if (badgeTeams) badgeTeams.textContent = `Команд: ${state.teams.length}`;
+        if (badgeMatches) badgeMatches.textContent = `Матчей: ${state.matches.length}`;
+      }
+
+      function calculateStandings(teamSubset, groupLetter = null) {
+        const table = {};
+        teamSubset.forEach((team, idx) => {
+          const seed = groupLetter
+            ? [
+                { p: 3, w: 2, d: 1, l: 0, gf: 5, ga: 2, pts: 7 },
+                { p: 3, w: 1, d: 2, l: 0, gf: 4, ga: 2, pts: 5 },
+                { p: 3, w: 1, d: 0, l: 2, gf: 3, ga: 5, pts: 3 },
+                { p: 3, w: 0, d: 1, l: 2, gf: 1, ga: 4, pts: 1 }
+              ][idx % 4]
+            : { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+
+          table[team.id] = {
+            team,
+            played: seed.p,
+            won: seed.w,
+            drawn: seed.d,
+            lost: seed.l,
+            gf: seed.gf,
+            ga: seed.ga,
+            pts: seed.pts
+          };
+        });
+
+        state.matches.forEach(m => {
+          if (groupLetter) {
+            const t1 = getTeamById(m.team1);
+            const t2 = getTeamById(m.team2);
+            if (!t1 || !t2) return;
+            if (t1.group !== groupLetter || t2.group !== groupLetter) return;
+          }
+
+          const s1 = table[m.team1];
+          const s2 = table[m.team2];
+          if (!s1 || !s2) return;
+
+          const g1 = Number(m.score1) || 0;
+          const g2 = Number(m.score2) || 0;
+
+          s1.played += 1;
+          s2.played += 1;
+          s1.gf += g1;
+          s1.ga += g2;
+          s2.gf += g2;
+          s2.ga += g1;
+
+          if (g1 > g2) {
+            s1.won += 1;
+            s1.pts += 3;
+            s2.lost += 1;
+          } else if (g2 > g1) {
+            s2.won += 1;
+            s2.pts += 3;
+            s1.lost += 1;
+          } else {
+            s1.drawn += 1;
+            s2.drawn += 1;
+            s1.pts += 1;
+            s2.pts += 1;
+          }
+        });
+
+        return Object.values(table).sort((a, b) => {
+          if (b.pts !== a.pts) return b.pts - a.pts;
+          const diffA = a.gf - a.ga;
+          const diffB = b.gf - b.ga;
+          if (diffB !== diffA) return diffB - diffA;
+          return b.gf - a.gf;
+        });
+      }
+
+      function rankIcon(index) {
+        if (index === 0) return '🥇';
+        if (index === 1) return '🥈';
+        if (index === 2) return '🥉';
+        return String(index + 1);
+      }
+
+      function renderStandingsView() {
+        const tour = getActiveTournament();
+        const isKnockoutGroups = tour.format === 'knockout_groups';
+
+        const stdView = document.getElementById('standardLeagueView');
+        const cupView = document.getElementById('knockoutGroupsView');
+        const navStandings = document.getElementById('nav-standings');
+
+        if (navStandings) {
+          navStandings.textContent = isKnockoutGroups ? 'Группы и Сетка' : 'Таблица';
+        }
+
+        if (stdView) stdView.classList.toggle('hidden', isKnockoutGroups);
+        if (cupView) cupView.classList.toggle('hidden', !isKnockoutGroups);
+
+        if (!isKnockoutGroups) {
+          const titleEl = document.getElementById('standardStandingsTitle');
+          const tbody = document.getElementById('standardStandingsBody');
+          if (titleEl) titleEl.textContent = `${tour.name} — Таблица`;
+          if (!tbody) return;
+
+          const rows = calculateStandings(state.teams);
+          if (rows.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-white/70">Добавьте команды во вкладке «Команды»</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = rows.map((row, i) => `
+            <tr class="hover:bg-white/5">
+              <td class="py-2.5 pl-3 pr-1.5 text-center font-bold">${rankIcon(i)}</td>
+              <td class="py-2.5 px-2">
+                <div class="flex items-center gap-2">
+                  <img src="${escapeHtml(row.team.logo)}" alt="" class="team-emblem-sm" />
+                  <span class="font-bold text-white truncate">${escapeHtml(row.team.name)}</span>
+                </div>
+              </td>
+              <td class="py-2.5 px-1.5 text-center text-white/85">${row.played}</td>
+              <td class="py-2.5 px-1.5 text-center text-emerald-300">${row.won}</td>
+              <td class="py-2.5 px-1.5 text-center text-white/80">${row.drawn}</td>
+              <td class="py-2.5 px-1.5 text-center text-rose-300">${row.lost}</td>
+              <td class="py-2.5 px-1.5 text-center text-white/85">${row.gf}:${row.ga}</td>
+              <td class="py-2.5 pl-1.5 pr-3 text-center font-black text-amber-300">${row.pts}</td>
+            </tr>
+          `).join('');
+        } else {
+          renderGroupsStage(tour);
+          renderBracketStage();
+        }
+      }
+
+      function renderGroupsStage(tour) {
+        const heading = document.getElementById('groupsStageHeading');
+        const grid = document.getElementById('groupsGrid');
+        if (heading) {
+          heading.textContent = `${tour.name} • Групповой этап (${state.teams.length} команд)`;
+        }
+        if (!grid) return;
+
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+        const groups = new Map();
+        ['A', 'B', 'C', 'D'].forEach(letter => groups.set(letter, []));
+
+        state.teams.forEach((team, index) => {
+          const letter = team.group || letters[index % letters.length];
+          if (!groups.has(letter)) groups.set(letter, []);
+          groups.get(letter).push(team);
+        });
+
+        grid.innerHTML = Array.from(groups.entries()).map(([letter, members]) => {
+          const standings = calculateStandings(members, letter);
+          const bodyHtml = standings.length === 0
+            ? `<tr><td colspan="5" class="py-4 text-center text-xs text-white/60">Нет команд в группе ${letter}</td></tr>`
+            : standings.map((entry, idx) => `
+                <tr class="${idx < 2 ? 'bg-amber-400/10' : ''} hover:bg-white/5">
+                  <td class="py-2 pl-2.5 pr-1 w-6 text-center text-xs font-extrabold ${idx < 2 ? 'text-amber-300' : 'text-white/65'}">${idx + 1}</td>
+                  <td class="py-2 px-1.5">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <img src="${escapeHtml(entry.team.logo)}" alt="" class="team-emblem-sm" />
+                      <span class="text-xs sm:text-[13px] font-bold text-white truncate">${escapeHtml(entry.team.name)}</span>
+                    </div>
+                  </td>
+                  <td class="py-2 px-1 text-center text-xs text-white/80">${entry.played}</td>
+                  <td class="py-2 px-1 text-center text-[11px] text-white/75">${entry.won}/${entry.drawn}/${entry.lost}</td>
+                  <td class="py-2 pl-1 pr-2.5 text-center font-black text-amber-300 text-xs sm:text-sm">${entry.pts}</td>
+                </tr>
+              `).join('');
+
+          return `
+            <div class="glass-panel overflow-hidden">
+              <div class="bg-black/30 px-3.5 py-2 border-b border-white/15 flex items-center justify-between">
+                <span class="text-xs sm:text-sm font-black text-amber-300">Группа ${letter}</span>
+                <span class="text-[10px] text-white/65 font-semibold">И · В/Н/П · О</span>
+              </div>
+              <table class="w-full text-left border-collapse">
+                <tbody class="divide-y divide-white/10">${bodyHtml}</tbody>
+              </table>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderBracketStage() {
+        const container = document.getElementById('bracketContainer');
+        if (!container) return;
+
+        const b = state.bracket;
+
+        const renderTeamSelect = (roundKey, idx, slot, currentId) => {
+          const options = [`<option value="">— Выбор —</option>`]
+            .concat(state.teams.map(t => `<option value="${escapeHtml(t.id)}" ${t.id === currentId ? 'selected' : ''}>${escapeHtml(t.name)}</option>`))
+            .join('');
+          return `<select data-b-round="${roundKey}" data-b-idx="${idx}" data-b-slot="${slot}" class="b-team-select bg-transparent text-xs font-bold text-white outline-none max-w-[125px] truncate cursor-pointer">${options}</select>`;
+        };
+
+        const renderMatchCard = (label, roundKey, idx, matchItem) => {
+          const t1 = getTeamById(matchItem.t1);
+          const t2 = getTeamById(matchItem.t2);
+          const s1 = Number(matchItem.s1) || 0;
+          const s2 = Number(matchItem.s2) || 0;
+          const win1 = t1 && t2 && s1 > s2;
+          const win2 = t1 && t2 && s2 > s1;
+
+          return `
+            <div class="bracket-card">
+              <div class="text-[10px] uppercase tracking-wider text-amber-300 font-extrabold mb-1">${label}</div>
+              <div class="space-y-1">
+                <div class="flex items-center justify-between gap-1.5 px-1.5 py-1 rounded-lg ${win1 ? 'bg-amber-400/20 border border-amber-300/40' : 'bg-white/5'}">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    ${t1 ? `<img src="${escapeHtml(t1.logo)}" alt="" class="team-emblem-sm" />` : `<span class="team-emblem-sm"></span>`}
+                    ${renderTeamSelect(roundKey, idx, 't1', matchItem.t1)}
+                  </div>
+                  <input type="number" min="0" max="99" value="${s1}" data-b-round="${roundKey}" data-b-idx="${idx}" data-b-score="s1" class="b-score-input bracket-score" />
+                </div>
+                <div class="flex items-center justify-between gap-1.5 px-1.5 py-1 rounded-lg ${win2 ? 'bg-amber-400/20 border border-amber-300/40' : 'bg-white/5'}">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    ${t2 ? `<img src="${escapeHtml(t2.logo)}" alt="" class="team-emblem-sm" />` : `<span class="team-emblem-sm"></span>`}
+                    ${renderTeamSelect(roundKey, idx, 't2', matchItem.t2)}
+                  </div>
+                  <input type="number" min="0" max="99" value="${s2}" data-b-round="${roundKey}" data-b-idx="${idx}" data-b-score="s2" class="b-score-input bracket-score" />
+                </div>
+              </div>
+            </div>
+          `;
+        };
+
+        const fin = b.final;
+        let champion = null;
+        if (fin.t1 && fin.t2 && Number(fin.s1) !== Number(fin.s2)) {
+          champion = Number(fin.s1) > Number(fin.s2) ? getTeamById(fin.t1) : getTeamById(fin.t2);
+        }
+
+        container.innerHTML = `
+          <div class="bracket-col">
+            <div class="text-center text-[11px] font-black uppercase tracking-wider text-amber-300">1/4 финала</div>
+            ${b.qf.map((m, i) => renderMatchCard(`Четвертьфинал ${i + 1}`, 'qf', i, m)).join('')}
+          </div>
+          <div class="bracket-col">
+            <div class="text-center text-[11px] font-black uppercase tracking-wider text-amber-300">1/2 финала</div>
+            ${b.sf.map((m, i) => renderMatchCard(`Полуфинал ${i + 1}`, 'sf', i, m)).join('')}
+          </div>
+          <div class="bracket-col">
+            <div class="text-center text-[11px] font-black uppercase tracking-wider text-amber-300">Финал</div>
+            ${renderMatchCard('Финал', 'final', 0, b.final)}
+          </div>
+          <div class="bracket-col justify-center">
+            <div class="glass-box p-4 text-center border border-amber-400/45">
+              <div class="text-3xl mb-1.5">🏆</div>
+              <div class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300 mb-2">Чемпион</div>
+              ${champion ? `
+                <img src="${escapeHtml(champion.logo)}" alt="" class="w-11 h-11 rounded-full mx-auto mb-1.5 border-2 border-amber-300 object-cover" />
+                <div class="text-sm font-black text-white">${escapeHtml(champion.name)}</div>
+              ` : `<div class="text-xs text-white/65 py-2">Определится в финале</div>`}
+            </div>
+          </div>
+        `;
+      }
+
+      function simulateGroupRound() {
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+        const groups = new Map();
+        state.teams.forEach((team, idx) => {
+          const g = team.group || letters[idx % letters.length];
+          if (!groups.has(g)) groups.set(g, []);
+          groups.get(g).push(team);
+        });
+
+        let created = 0;
+        groups.forEach((members, gLetter) => {
+          if (members.length < 2) return;
+          const a = members[0];
+          const b = members[1];
+          const s1 = Math.floor(Math.random() * 4);
+          const s2 = Math.floor(Math.random() * 3);
+          state.matches.unshift({
+            id: `gm_${Date.now()}_${gLetter}_${Math.random().toString(36).slice(2, 6)}`,
+            stage: 'Группа',
+            team1: a.id,
+            team2: b.id,
+            score1: s1,
+            score2: s2,
+            scorers: '',
+            date: `Группа ${gLetter}`
+          });
+          created += 1;
+        });
+
+        if (created === 0) {
+          notify('Добавьте команды в группы для симуляции');
+          return;
+        }
+        saveState();
+        renderAll();
+        notify(`Сыграно групповых матчей: ${created}`);
+      }
+
+      function seedBracketFromGroups() {
+        const pickTop = (letter, rank) => {
+          const list = calculateStandings(state.teams.filter(t => t.group === letter), letter);
+          return list[rank]?.team?.id || state.teams[rank]?.id || '';
+        };
+
+        const a1 = pickTop('A', 0);
+        const a2 = pickTop('A', 1);
+        const b1 = pickTop('B', 0);
+        const b2 = pickTop('B', 1);
+        const c1 = pickTop('C', 0);
+        const c2 = pickTop('C', 1);
+        const d1 = pickTop('D', 0);
+        const d2 = pickTop('D', 1);
+
+        state.bracket.qf = [
+          { id: 'qf1', t1: a1, t2: b2, s1: 2, s2: 1 },
+          { id: 'qf2', t1: c1, t2: d2, s1: 2, s2: 0 },
+          { id: 'qf3', t1: b1, t2: a2, s1: 3, s2: 1 },
+          { id: 'qf4', t1: d1, t2: c2, s1: 2, s2: 1 }
+        ];
+        state.bracket.sf = [
+          { id: 'sf1', t1: a1, t2: c1, s1: 2, s2: 1 },
+          { id: 'sf2', t1: b1, t2: d1, s1: 1, s2: 2 }
+        ];
+        state.bracket.final = { id: 'f1', t1: a1, t2: d1, s1: 3, s2: 1 };
+
+        saveState();
+        renderAll();
+        notify('Сетка заполнена по итогам групп');
+      }
+
+      function openRiggedModal() {
+        if (state.teams.length < 2) {
+          notify('Добавьте минимум 2 команды');
+          return;
+        }
+        const pairCount = Math.max(1, Math.ceil(state.teams.length / 2));
+        riggedPairsDraft = [];
+        for (let i = 0; i < pairCount; i++) {
+          const existing = state.bracket.qf[i];
+          const first = state.teams[i * 2]?.id || state.teams[0].id;
+          const second = state.teams[i * 2 + 1]?.id || state.teams[1]?.id || state.teams[0].id;
+          riggedPairsDraft.push({
+            t1: existing?.t1 || first,
+            t2: existing?.t2 || second
+          });
+        }
+        const statusEl = document.getElementById('riggedSpinnerStatus');
+        if (statusEl) statusEl.textContent = 'Настройте пары или нажмите «Крутить и применить»';
+        renderRiggedPairsEditor();
+        const modal = document.getElementById('riggedModal');
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      function closeRiggedModal() {
+        const modal = document.getElementById('riggedModal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function renderRiggedPairsEditor() {
+        const container = document.getElementById('riggedPairsContainer');
+        if (!container) return;
+
+        container.innerHTML = riggedPairsDraft.map((pair, index) => `
+          <div class="glass-box p-2.5 flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-amber-300 w-14 shrink-0">Пара ${index + 1}</span>
+            <select data-rp-idx="${index}" data-rp-slot="t1" class="rp-select pill-input flex-1 px-2.5 py-1.5 text-xs font-bold min-w-0">
+              ${state.teams.map(t => `<option value="${escapeHtml(t.id)}" ${t.id === pair.t1 ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('')}
+            </select>
+            <span class="text-xs font-black text-amber-300">VS</span>
+            <select data-rp-idx="${index}" data-rp-slot="t2" class="rp-select pill-input flex-1 px-2.5 py-1.5 text-xs font-bold min-w-0">
+              ${state.teams.map(t => `<option value="${escapeHtml(t.id)}" ${t.id === pair.t2 ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('')}
+            </select>
+            ${riggedPairsDraft.length > 1
+              ? `<button type="button" data-rp-remove="${index}" class="rp-remove w-7 h-7 rounded-full bg-white/10 hover:bg-rose-500/40 text-xs font-bold cursor-pointer shrink-0">✕</button>`
+              : `<span class="w-7 shrink-0"></span>`}
+          </div>
+        `).join('');
+      }
+
+      function spinAndApplyRiggedPairs() {
+        const statusEl = document.getElementById('riggedSpinnerStatus');
+        let steps = 0;
+        const timer = setInterval(() => {
+          steps += 1;
+          const randA = state.teams[Math.floor(Math.random() * state.teams.length)];
+          const randB = state.teams[Math.floor(Math.random() * state.teams.length)];
+          if (statusEl) {
+            statusEl.textContent = `🎰 ${randA?.name || 'Команда 1'}  ⚔️  ${randB?.name || 'Команда 2'}`;
+          }
+          if (steps >= 10) {
+            clearInterval(timer);
+            state.bracket.qf = riggedPairsDraft.map((p, i) => ({
+              id: `qf_custom_${i + 1}`,
+              t1: p.t1,
+              t2: p.t2,
+              s1: state.bracket.qf[i]?.s1 ?? 0,
+              s2: state.bracket.qf[i]?.s2 ?? 0
+            }));
+            if (state.bracket.qf.length >= 2) {
+              state.bracket.sf = [
+                { id: 'sf1', t1: state.bracket.qf[0].t1, t2: state.bracket.qf[1].t1, s1: 0, s2: 0 },
+                { id: 'sf2', t1: state.bracket.qf[0].t2, t2: state.bracket.qf[1].t2, s1: 0, s2: 0 }
+              ];
+            }
+            saveState();
+            renderBracketStage();
+            const firstT1 = getTeamById(riggedPairsDraft[0]?.t1)?.name || 'Команда 1';
+            const firstT2 = getTeamById(riggedPairsDraft[0]?.t2)?.name || 'Команда 2';
+            if (statusEl) {
+              statusEl.textContent = `✅ Подкручено: ${firstT1} — ${firstT2}`;
+            }
+            notify('Подкрутка применена к сетке');
+          }
+        }, 70);
+      }
+
+      function populateMatchTeamSelects() {
+        const s1 = document.getElementById('matchTeam1Input');
+        const s2 = document.getElementById('matchTeam2Input');
+        if (!s1 || !s2) return;
+
+        const prev1 = s1.value;
+        const prev2 = s2.value;
+        const html = state.teams.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join('');
+        s1.innerHTML = html;
+        s2.innerHTML = html;
+
+        if (prev1 && getTeamById(prev1)) s1.value = prev1;
+        if (prev2 && getTeamById(prev2)) {
+          s2.value = prev2;
+        } else if (state.teams.length > 1) {
+          s2.selectedIndex = 1;
+        }
+      }
+
+      function renderMatchesView() {
+        populateMatchTeamSelects();
+        const container = document.getElementById('matchesContainer');
+        if (!container) return;
+
+        if (state.matches.length === 0) {
+          container.innerHTML = `<div class="glass-panel p-5 text-center text-xs text-white/70">Матчей пока нет</div>`;
+          return;
+        }
+
+        container.innerHTML = state.matches.map(m => {
+          const t1 = getTeamById(m.team1) || { name: 'Команда 1', logo: '' };
+          const t2 = getTeamById(m.team2) || { name: 'Команда 2', logo: '' };
+          return `
+            <div class="glass-panel p-3.5 sm:p-4">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-1 min-w-0">
+                  ${t1.logo ? `<img src="${escapeHtml(t1.logo)}" alt="" class="team-emblem-sm" />` : ''}
+                  <span class="font-extrabold text-xs sm:text-sm truncate">${escapeHtml(t1.name)}</span>
+                </div>
+                <div class="px-2.5 py-0.5 rounded-xl bg-black/35 border border-white/15 font-black text-base text-amber-300 shrink-0">
+                  ${Number(m.score1) || 0}:${Number(m.score2) || 0}
+                </div>
+                <div class="flex items-center justify-end gap-2 flex-1 min-w-0">
+                  <span class="font-extrabold text-xs sm:text-sm truncate text-right">${escapeHtml(t2.name)}</span>
+                  ${t2.logo ? `<img src="${escapeHtml(t2.logo)}" alt="" class="team-emblem-sm" />` : ''}
+                  <button type="button" data-delete-match="${escapeHtml(m.id)}" class="btn-del-match w-6 h-6 rounded-full bg-white/10 hover:bg-rose-500/45 text-[11px] flex items-center justify-center text-white/75 cursor-pointer shrink-0" title="Удалить матч">✕</button>
+                </div>
+              </div>
+              <div class="mt-2.5 pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full font-extrabold bg-amber-400 text-stone-950">${escapeHtml(m.stage || 'Лига')}</span>
+                  ${m.scorers ? `<span class="text-white/85">Голы: <b>${escapeHtml(m.scorers)}</b></span>` : ''}
+                </div>
+                <span class="text-white/60">${escapeHtml(m.date || '')}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderScorersView() {
+        const tbody = document.getElementById('scorersTableBody');
+        if (!tbody) return;
+
+        const goalMap = {};
+        const fallbackTeamByPlayer = {
+          'Карим': 't1', 'Саид': 't1', 'Ислам': 't1',
+          'Али': 't2', 'Омар': 't2',
+          'Руслан': 't3', 'Тимур': 't4',
+          'Марат': 't5', 'Дамир': 't5', 'Юсуф': 't6'
+        };
+
+        state.matches.forEach(m => {
+          if (!m.scorers) return;
+          String(m.scorers).split(',').forEach(part => {
+            const clean = part.trim();
+            if (!clean) return;
+            const parsed = clean.match(/^(.+?)(?:\s*[xх×*]\s*(\d+))?$/i);
+            if (!parsed) return;
+            const playerName = parsed[1].trim();
+            const count = parsed[2] ? Math.max(1, parseInt(parsed[2], 10)) : 1;
+            if (!goalMap[playerName]) {
+              goalMap[playerName] = {
+                player: playerName,
+                teamId: fallbackTeamByPlayer[playerName] || m.team1,
+                goals: 0,
+                parts: []
+              };
+            }
+            goalMap[playerName].goals += count;
+            goalMap[playerName].parts.push(count);
+          });
+        });
+
+        const top = Object.values(goalMap).sort((a, b) => b.goals - a.goals).slice(0, 10);
+        if (top.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-xs text-white/70">Добавьте авторов голов при создании матча</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = top.map((item, idx) => {
+          const team = getTeamById(item.teamId) || state.teams[0] || { name: 'Команда', logo: '' };
+          return `
+            <tr class="hover:bg-white/5">
+              <td class="py-2.5 pl-3 pr-1.5 text-center font-bold">${rankIcon(idx)}</td>
+              <td class="py-2.5 px-2 font-extrabold text-white">${escapeHtml(item.player)}</td>
+              <td class="py-2.5 px-2">
+                <div class="flex items-center gap-1.5">
+                  ${team.logo ? `<img src="${escapeHtml(team.logo)}" alt="" class="team-emblem-sm" />` : ''}
+                  <span class="text-xs text-white/85 truncate">${escapeHtml(team.name)}</span>
+                </div>
+              </td>
+              <td class="py-2.5 px-2 text-center font-black text-amber-300">${item.goals}</td>
+              <td class="py-2.5 pl-2 pr-3 text-right text-xs text-white/75 font-mono">${item.parts.join('+')}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderTeamsView() {
+        const heading = document.getElementById('teamsTitle');
+        const grid = document.getElementById('teamsGrid');
+        if (heading) heading.textContent = `Команды (${state.teams.length})`;
+        if (!grid) return;
+
+        const isCup = getActiveTournament().format === 'knockout_groups';
+
+        if (state.teams.length === 0) {
+          grid.innerHTML = `<div class="glass-panel p-5 col-span-full text-center text-xs text-white/70">Команд пока нет. Добавьте первую команду выше.</div>`;
+          return;
+        }
+
+        grid.innerHTML = state.teams.map(t => `
+          <div class="glass-panel p-3.5 text-center flex flex-col items-center justify-between">
+            <button type="button" data-upload-team="${escapeHtml(t.id)}" class="btn-upload-logo w-12 h-12 rounded-full mb-2 cursor-pointer overflow-hidden border-2 border-amber-300/70 hover:scale-105 transition" title="Загрузить фото логотипа">
+              <img src="${escapeHtml(t.logo)}" alt="${escapeHtml(t.name)}" class="w-full h-full object-cover" />
+            </button>
+            <div class="font-extrabold text-xs sm:text-sm text-white leading-tight mb-2 truncate w-full">${escapeHtml(t.name)}</div>
+            <div class="flex items-center justify-center gap-1.5">
+              ${isCup ? `<button type="button" data-cycle-group="${escapeHtml(t.id)}" class="btn-cycle-group px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/20 text-amber-200 border border-amber-300/35 cursor-pointer">Гр. ${escapeHtml(t.group || 'A')}</button>` : ''}
+              <button type="button" data-delete-team="${escapeHtml(t.id)}" class="btn-del-team px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/10 hover:bg-rose-500/45 text-white/80 cursor-pointer">Удалить</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderNewsView() {
+        const container = document.getElementById('newsContainer');
+        if (!container) return;
+
+        if (state.news.length === 0) {
+          container.innerHTML = `<div class="glass-panel p-5 text-center text-xs text-white/70">Новостей пока нет</div>`;
+          return;
+        }
+
+        container.innerHTML = state.news.map(item => `
+          <article class="glass-panel p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400 text-stone-950">${escapeHtml(item.date)}</span>
+              <button type="button" data-delete-news="${escapeHtml(item.id)}" class="btn-del-news w-6 h-6 rounded-full bg-white/10 hover:bg-rose-500/45 text-[11px] flex items-center justify-center text-white/75 cursor-pointer" title="Удалить новость">✕</button>
+            </div>
+            <p class="text-xs sm:text-sm text-white/95 leading-relaxed">${escapeHtml(item.text)}</p>
+          </article>
+        `).join('');
+      }
+
+      function renderLeagueView() {
+        const listEl = document.getElementById('leaguesListContainer');
+        const counterEl = document.getElementById('allLeaguesCounter');
+        const all = getAllTournaments();
+
+        if (counterEl) counterEl.textContent = String(all.length);
+
+        if (listEl) {
+          listEl.innerHTML = all.map(tour => {
+            const selected = tour.id === state.activeTournamentId;
+            const isCup = tour.format === 'knockout_groups';
+            const isCustom = state.customTournaments.some(c => c.id === tour.id);
+
+            return `
+              <div data-select-tournament="${escapeHtml(tour.id)}" class="tournament-item px-4 py-3 rounded-2xl flex items-center justify-between gap-2 transition cursor-pointer ${
+                selected
+                  ? 'bg-gradient-to-r from-fde047 to-f59e0b bg-amber-400 text-stone-950 font-black shadow'
+                  : 'glass-box hover:bg-white/10 text-white font-bold'
+              }">
+                <span class="flex items-center gap-2 text-xs sm:text-sm min-w-0">
+                  <span class="text-base shrink-0">${escapeHtml(tour.icon)}</span>
+                  <span class="truncate">${escapeHtml(tour.name)}</span>
+                </span>
+                <span class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                    selected
+                      ? 'bg-black/20 text-stone-950'
+                      : (isCup ? 'bg-amber-400/20 text-amber-200 border border-amber-300/35' : 'bg-white/10 text-white/75')
+                  }">
+                    ${isCup ? 'Группы + Сетка' : 'Таблица'}
+                  </span>
+                  ${isCustom ? `<button type="button" data-delete-tournament="${escapeHtml(tour.id)}" class="btn-del-tournament w-6 h-6 rounded-full bg-black/25 hover:bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center cursor-pointer" title="Удалить лигу">✕</button>` : ''}
+                </span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const titleInput = document.getElementById('settingTitleInput');
+        const creatorInput = document.getElementById('settingCreatorInput');
+        const bannerInput = document.getElementById('settingBannerInput');
+        if (titleInput) titleInput.value = state.title;
+        if (creatorInput) creatorInput.value = state.creator;
+        if (bannerInput) bannerInput.value = state.banner;
+      }
+
+      function renderAll() {
+        try {
+          renderHeaderAndTheme();
+          renderStandingsView();
+          renderMatchesView();
+          renderScorersView();
+          renderTeamsView();
+          renderNewsView();
+          renderLeagueView();
+        } catch (err) {
+          console.error('Ошибка отрисовки:', err);
+        }
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            setActiveTab(btn.getAttribute('data-tab'));
+          });
+        });
+
+        const btnToggleMatch = document.getElementById('btnToggleMatchForm');
+        if (btnToggleMatch) {
+          btnToggleMatch.addEventListener('click', () => {
+            const form = document.getElementById('addMatchForm');
+            if (form) form.classList.toggle('hidden');
+          });
+        }
+
+        const matchForm = document.getElementById('addMatchForm');
+        if (matchForm) {
+          matchForm.addEventListener('submit', e => {
+            e.preventDefault();
+            if (state.teams.length < 2) {
+              notify('Добавьте минимум 2 команды');
+              return;
+            }
+            const t1 = document.getElementById('matchTeam1Input')?.value || '';
+            const t2 = document.getElementById('matchTeam2Input')?.value || '';
+            if (!t1 || !t2 || t1 === t2) {
+              notify('Выберите две разные команды');
+              return;
+            }
+            const s1 = Math.max(0, parseInt(document.getElementById('matchScore1Input')?.value || '0', 10));
+            const s2 = Math.max(0, parseInt(document.getElementById('matchScore2Input')?.value || '0', 10));
+            const stage = document.getElementById('matchStageInput')?.value || 'Лига';
+            const date = (document.getElementById('matchDateInput')?.value || '').trim() || 'Сегодня';
+            const scorers = (document.getElementById('matchScorersInput')?.value || '').trim();
+
+            state.matches.unshift({
+              id: `m_${Date.now()}`,
+              stage,
+              team1: t1,
+              team2: t2,
+              score1: s1,
+              score2: s2,
+              scorers,
+              date
+            });
+
+            const scorersInput = document.getElementById('matchScorersInput');
+            if (scorersInput) scorersInput.value = '';
+            matchForm.classList.add('hidden');
+            saveState();
+            renderAll();
+            notify('Матч сохранён');
+          });
+        }
+
+        const btnAddTeam = document.getElementById('btnAddTeam');
+        const newTeamInput = document.getElementById('newTeamInput');
+        const addTeamAction = () => {
+          const name = (newTeamInput?.value || '').trim();
+          if (!name) {
+            notify('Введите название команды');
+            return;
+          }
+          const groups = ['A', 'B', 'C', 'D'];
+          state.teams.push({
+            id: `t_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            name,
+            group: groups[state.teams.length % groups.length],
+            logo: createSvgLogo(name, '#b91c1c', '#1e3a8a')
+          });
+          if (newTeamInput) newTeamInput.value = '';
+          saveState();
+          renderAll();
+          notify(`Команда «${name}» добавлена`);
+        };
+        if (btnAddTeam) btnAddTeam.addEventListener('click', addTeamAction);
+        if (newTeamInput) {
+          newTeamInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              addTeamAction();
+            }
+          });
+        }
+
+        const logoFileInput = document.getElementById('teamLogoInput');
+        if (logoFileInput) {
+          logoFileInput.addEventListener('change', e => {
+            const file = e.target.files && e.target.files[0];
+            if (!file || !logoTargetTeamId) return;
+            const reader = new FileReader();
+            reader.onload = loadEvent => {
+              const img = new Image();
+              img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 128;
+                canvas.height = 128;
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                  ctx.drawImage(img, 0, 0, 128, 128);
+                  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                  const team = getTeamById(logoTargetTeamId);
+                  if (team) {
+                    team.logo = dataUrl;
+                    saveState();
+                    renderAll();
+                    notify('Логотип обновлён');
+                  }
+                }
+              };
+              img.src = loadEvent.target.result;
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+          });
+        }
+
+        const btnToggleNews = document.getElementById('btnToggleNewsForm');
+        if (btnToggleNews) {
+          btnToggleNews.addEventListener('click', () => {
+            const form = document.getElementById('addNewsForm');
+            if (form) form.classList.toggle('hidden');
+          });
+        }
+
+        const newsForm = document.getElementById('addNewsForm');
+        if (newsForm) {
+          newsForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const input = document.getElementById('newsTextInput');
+            const text = (input?.value || '').trim();
+            if (!text) return;
+            const now = new Date();
+            const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+            state.news.unshift({
+              id: `n_${Date.now()}`,
+              date: `${now.getDate()} ${months[now.getMonth()]}`,
+              text
+            });
+            if (input) input.value = '';
+            newsForm.classList.add('hidden');
+            saveState();
+            renderAll();
+            notify('Новость опубликована');
+          });
+        }
+
+        const btnCreateLeague = document.getElementById('btnCreateLeague');
+        if (btnCreateLeague) {
+          btnCreateLeague.addEventListener('click', () => {
+            const nameInput = document.getElementById('customLeagueName');
+            const iconInput = document.getElementById('customLeagueIcon');
+            const formatSelect = document.getElementById('customLeagueFormat');
+
+            const name = (nameInput?.value || '').trim();
+            if (!name) {
+              notify('Введите название лиги или турнира');
+              return;
+            }
+            const icon = (iconInput?.value || '').trim() || '🏆';
+            const format = formatSelect?.value === 'knockout_groups' ? 'knockout_groups' : 'league';
+
+            const newTour = {
+              id: `custom_${Date.now()}`,
+              name,
+              icon,
+              format,
+              colors: format === 'knockout_groups'
+                ? ['#420d16', '#831824', '#c2620a']
+                : ['#4a0e17', '#8e1b17', '#c8620c']
+            };
+
+            state.customTournaments.push(newTour);
+            state.activeTournamentId = newTour.id;
+            if (nameInput) nameInput.value = '';
+            saveState();
+            renderAll();
+            notify(`Создан турнир «${name}»`);
+          });
+        }
+
+        const btnSaveSettings = document.getElementById('btnSaveSettings');
+        if (btnSaveSettings) {
+          btnSaveSettings.addEventListener('click', () => {
+            const t = (document.getElementById('settingTitleInput')?.value || '').trim();
+            const c = (document.getElementById('settingCreatorInput')?.value || '').trim();
+            const b = (document.getElementById('settingBannerInput')?.value || '').trim();
+            if (t) state.title = t;
+            if (c) state.creator = c;
+            if (b) state.banner = b;
+            saveState();
+            renderAll();
+            notify('Настройки сохранены');
+          });
+        }
+
+        const btnResetDemo = document.getElementById('btnResetDemo');
+        if (btnResetDemo) {
+          btnResetDemo.addEventListener('click', () => {
+            state = createDefaultState();
+            saveState();
+            renderAll();
+            notify('Демо-данные восстановлены');
+          });
+        }
+
+        const btnSimGroups = document.getElementById('btnSimulateGroups');
+        if (btnSimGroups) btnSimGroups.addEventListener('click', simulateGroupRound);
+
+        const btnSeedBracket = document.getElementById('btnSeedBracket');
+        if (btnSeedBracket) btnSeedBracket.addEventListener('click', seedBracketFromGroups);
+
+        const btnOpenRigged = document.getElementById('btnOpenRiggedModal');
+        if (btnOpenRigged) btnOpenRigged.addEventListener('click', openRiggedModal);
+
+        const btnCloseRigged = document.getElementById('btnCloseRiggedModal');
+        if (btnCloseRigged) btnCloseRigged.addEventListener('click', closeRiggedModal);
+
+        const btnAddRiggedPair = document.getElementById('btnAddRiggedPair');
+        if (btnAddRiggedPair) {
+          btnAddRiggedPair.addEventListener('click', () => {
+            riggedPairsDraft.push({
+              t1: state.teams[0]?.id || '',
+              t2: state.teams[1]?.id || state.teams[0]?.id || ''
+            });
+            renderRiggedPairsEditor();
+          });
+        }
+
+        const btnSpinRigged = document.getElementById('btnSpinRiggedPairs');
+        if (btnSpinRigged) btnSpinRigged.addEventListener('click', spinAndApplyRiggedPairs);
+
+        document.addEventListener('click', e => {
+          const target = e.target;
+          if (!(target instanceof Element)) return;
+
+          const delMatchBtn = target.closest('.btn-del-match');
+          if (delMatchBtn) {
+            const id = delMatchBtn.getAttribute('data-delete-match');
+            state.matches = state.matches.filter(m => m.id !== id);
+            saveState();
+            renderAll();
+            notify('Матч удалён');
+            return;
+          }
+
+          const uploadBtn = target.closest('.btn-upload-logo');
+          if (uploadBtn) {
+            logoTargetTeamId = uploadBtn.getAttribute('data-upload-team');
+            if (logoFileInput) logoFileInput.click();
+            return;
+          }
+
+          const cycleGroupBtn = target.closest('.btn-cycle-group');
+          if (cycleGroupBtn) {
+            const id = cycleGroupBtn.getAttribute('data-cycle-group');
+            const team = getTeamById(id);
+            if (team) {
+              const order = ['A', 'B', 'C', 'D'];
+              team.group = order[(order.indexOf(team.group || 'A') + 1) % order.length];
+              saveState();
+              renderAll();
+              notify(`${team.name}: Группа ${team.group}`);
+            }
+            return;
+          }
+
+          const delTeamBtn = target.closest('.btn-del-team');
+          if (delTeamBtn) {
+            const id = delTeamBtn.getAttribute('data-delete-team');
+            state.teams = state.teams.filter(t => t.id !== id);
+            saveState();
+            renderAll();
+            notify('Команда удалена');
+            return;
+          }
+
+          const delNewsBtn = target.closest('.btn-del-news');
+          if (delNewsBtn) {
+            const id = delNewsBtn.getAttribute('data-delete-news');
+            state.news = state.news.filter(n => n.id !== id);
+            saveState();
+            renderAll();
+            notify('Новость удалена');
+            return;
+          }
+
+          const delTourBtn = target.closest('.btn-del-tournament');
+          if (delTourBtn) {
+            e.stopPropagation();
+            const id = delTourBtn.getAttribute('data-delete-tournament');
+            state.customTournaments = state.customTournaments.filter(t => t.id !== id);
+            if (state.activeTournamentId === id) {
+              state.activeTournamentId = BASE_TOURNAMENTS[0].id;
+            }
+            saveState();
+            renderAll();
+            notify('Лига удалена');
+            return;
+          }
+
+          const tourItem = target.closest('.tournament-item');
+          if (tourItem) {
+            const id = tourItem.getAttribute('data-select-tournament');
+            if (!id) return;
+            state.activeTournamentId = id;
+            const chosen = getActiveTournament();
+
+            if (id === 'ucl' || id === 'worldcup') {
+              state.teams = getCupPresetTeams(id);
+              seedBracketFromGroups();
+              notify(`${chosen.name}: загружены 16 команд (лимита нет)`);
+            } else {
+              notify(`${chosen.name}: ${chosen.format === 'knockout_groups' ? 'Группы + Сетка' : 'Таблица'}`);
+            }
+
+            saveState();
+            renderAll();
+            return;
+          }
+
+          const rpRemoveBtn = target.closest('.rp-remove');
+          if (rpRemoveBtn) {
+            const idx = parseInt(rpRemoveBtn.getAttribute('data-rp-remove') || '-1', 10);
+            if (idx >= 0 && riggedPairsDraft.length > 1) {
+              riggedPairsDraft.splice(idx, 1);
+              renderRiggedPairsEditor();
+            }
+          }
+        });
+
+        document.addEventListener('change', e => {
+          const target = e.target;
+          if (!(target instanceof Element)) return;
+
+          if (target.classList.contains('b-team-select')) {
+            const round = target.getAttribute('data-b-round');
+            const idx = parseInt(target.getAttribute('data-b-idx') || '0', 10);
+            const slot = target.getAttribute('data-b-slot');
+            if (round === 'final') {
+              state.bracket.final[slot] = target.value;
+            } else if (round && state.bracket[round] && state.bracket[round][idx]) {
+              state.bracket[round][idx][slot] = target.value;
+            }
+            saveState();
+            renderBracketStage();
+            return;
+          }
+
+          if (target.classList.contains('b-score-input')) {
+            const round = target.getAttribute('data-b-round');
+            const idx = parseInt(target.getAttribute('data-b-idx') || '0', 10);
+            const scoreKey = target.getAttribute('data-b-score');
+            const val = Math.max(0, parseInt(target.value || '0', 10));
+
+            const item = round === 'final' ? state.bracket.final : state.bracket[round]?.[idx];
+            if (!item) return;
+            item[scoreKey] = val;
+
+            const s1 = Number(item.s1) || 0;
+            const s2 = Number(item.s2) || 0;
+            if (item.t1 && item.t2 && s1 !== s2) {
+              const winner = s1 > s2 ? item.t1 : item.t2;
+              if (round === 'qf') {
+                const sfIdx = Math.floor(idx / 2);
+                const sfSlot = idx % 2 === 0 ? 't1' : 't2';
+                if (state.bracket.sf[sfIdx]) state.bracket.sf[sfIdx][sfSlot] = winner;
+              } else if (round === 'sf') {
+                const finSlot = idx === 0 ? 't1' : 't2';
+                state.bracket.final[finSlot] = winner;
+              }
+            }
+
+            saveState();
+            renderBracketStage();
+            notify('Счёт обновлён');
+            return;
+          }
+
+          if (target.classList.contains('rp-select')) {
+            const idx = parseInt(target.getAttribute('data-rp-idx') || '-1', 10);
+            const slot = target.getAttribute('data-rp-slot');
+            if (idx >= 0 && riggedPairsDraft[idx] && slot) {
+              riggedPairsDraft[idx][slot] = target.value;
+            }
+          }
+        });
+      }
+
+      function initApp() {
+        bindEvents();
+        renderAll();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
